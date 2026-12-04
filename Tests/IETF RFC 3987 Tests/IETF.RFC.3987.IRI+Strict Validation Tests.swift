@@ -1,6 +1,6 @@
 import Testing
 
-@testable import RFC_3987
+@testable import IETF_RFC_3987
 
 extension `IETF.RFC.3987.IRI Tests` {
     @Suite struct `Strict Validation` {

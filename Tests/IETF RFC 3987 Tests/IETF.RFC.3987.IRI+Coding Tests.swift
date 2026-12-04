@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import RFC_3987
+@testable import IETF_RFC_3987
 
 enum `IETF.RFC.3987.IRI Tests` {}
 

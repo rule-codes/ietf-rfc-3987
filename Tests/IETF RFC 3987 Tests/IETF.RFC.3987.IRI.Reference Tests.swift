@@ -1,4 +1,4 @@
-import RFC_3987
+import IETF_RFC_3987
 import Testing
 
 enum `IETF.RFC.3987.IRI.Reference Tests` {}

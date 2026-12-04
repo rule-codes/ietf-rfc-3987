@@ -1,7 +1,7 @@
 import Testing
 
-@testable import RFC_3987
-@testable import RFC_3987_Foundation
+@testable import IETF_RFC_3987
+@testable import IETF_RFC_3987_Foundation_Integration
 
 enum `HTTP Scheme Case Tests` {}
 

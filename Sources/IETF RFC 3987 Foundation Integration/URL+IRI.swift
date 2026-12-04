@@ -1,5 +1,5 @@
 public import Foundation
-@_spi(Internal) public import RFC_3987
+@_spi(Internal) public import IETF_RFC_3987
 
 extension URL {
 

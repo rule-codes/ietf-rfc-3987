@@ -13,12 +13,12 @@ let package = Package(
     ],
     products: [
         .library(
-            name: "RFC 3987",
-            targets: ["RFC 3987"]
+            name: "IETF RFC 3987",
+            targets: ["IETF RFC 3987"]
         ),
         .library(
-            name: "RFC 3987 Foundation",
-            targets: ["RFC 3987 Foundation"]
+            name: "IETF RFC 3987 Foundation Integration",
+            targets: ["IETF RFC 3987 Foundation Integration"]
         ),
     ],
     dependencies: [
@@ -32,7 +32,7 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "RFC 3987",
+            name: "IETF RFC 3987",
             dependencies: [
                 .product(name: "IETF RFC", package: "ietf-rfc"),
                 .product(name: "Binary", package: "binary"),
@@ -41,15 +41,15 @@ let package = Package(
 
         ),
         .target(
-            name: "RFC 3987 Foundation",
-            dependencies: [.target(name: "RFC 3987")]
+            name: "IETF RFC 3987 Foundation Integration",
+            dependencies: [.target(name: "IETF RFC 3987")]
 
         ),
         .testTarget(
-            name: "RFC 3987 Tests",
+            name: "IETF RFC 3987 Tests",
             dependencies: [
-                .target(name: "RFC 3987"),
-                .target(name: "RFC 3987 Foundation"),
+                .target(name: "IETF RFC 3987"),
+                .target(name: "IETF RFC 3987 Foundation Integration"),
             ]
         ),
     ],

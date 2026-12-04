@@ -1,6 +1,6 @@
 import Testing
 
-@testable import RFC_3987
+@testable import IETF_RFC_3987
 
 enum `Percent Encoding Hex Tests` {}
 
