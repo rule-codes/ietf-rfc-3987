@@ -1,6 +1,8 @@
 extension IETF.RFC.`3987`.Grammar {
 
     static func isValidHierarchy(_ text: some StringProtocol) -> Bool {
+        // swift-linter:disable:next string utf8 scanning
+        // REASON: RFC 3987 section 2.2 leaves the C0 and C1 controls (U+0000-U+001F, U+007F-U+009F) out of every production; C1 controls are code points, not single bytes.
         for scalar in text.unicodeScalars {
             if (scalar.value >= 0x00 && scalar.value <= 0x1F)
                 || (scalar.value >= 0x7F && scalar.value <= 0x9F)

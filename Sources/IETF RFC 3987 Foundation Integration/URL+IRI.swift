@@ -3,11 +3,10 @@ public import Foundation
 
 extension URL {
 
-    public enum IRIConversionError: Swift::Error, CustomStringConvertible {
-        case invalidIRI(String)
-    }
+    @available(*, deprecated, message: "rewrite: IETF.RFC.`3987`.IRI.Error")
+    public typealias IRIConversionError = IETF.RFC.`3987`.IRI.Error
 
-    public init(iri: IETF.RFC.`3987`.IRI) throws(IRIConversionError) {
+    public init(iri: IETF.RFC.`3987`.IRI) throws(IETF.RFC.`3987`.IRI.Error) {
 
         if let url = URL(string: iri.value) {
             self = url
@@ -25,20 +24,10 @@ extension URL {
             ) ?? iri.value
 
         guard let url = URL(string: encoded) else {
-            throw IRIConversionError.invalidIRI(iri.value)
+            throw .invalidIRI(iri.value)
         }
 
         self = url
-    }
-}
-
-extension URL.IRIConversionError {
-    public var description: String {
-        switch self {
-        case .invalidIRI(let iri):
-            return
-                "Failed to convert IRI to URL. The IRI '\(iri)' is malformed and could not be converted to a valid URL even after percent-encoding."
-        }
     }
 }
 
@@ -84,7 +73,7 @@ extension IETF.RFC.`3987`.IRI {
         }
 
         if path.hasPrefix("/") {
-            result += IETF.RFC.`3987`.removeDotSegments(from: IETF.RFC.`3987`.IRI.Path(__unchecked: (), value: String(path))).value
+            result += IETF.RFC.`3987`.IRI.Path(removingDotSegmentsFrom: String(path)).value
         } else {
             result += path
         }
@@ -128,10 +117,7 @@ extension IETF.RFC.`3987`.IRI {
 extension URL: IETF.RFC.`3987`.IRI.Representable {
 
     public var iri: IETF.RFC.`3987`.IRI {
-        IETF.RFC.`3987`.IRI(
-            __unchecked: (),
-            value: absoluteString
-        )
+        IETF.RFC.`3987`.IRI(url: self)
     }
 }
 

@@ -66,11 +66,11 @@ extension IETF.RFC.`3987`.Grammar {
     }
 
     static func hasValidPercentEncoding(_ component: some StringProtocol) -> Bool {
-        var iterator = component.unicodeScalars.makeIterator()
-        while let scalar = iterator.next() {
-            guard scalar == "%" else { continue }
-            guard let first = iterator.next(), first.properties.isASCIIHexDigit,
-                let second = iterator.next(), second.properties.isASCIIHexDigit
+        var iterator = component.utf8.makeIterator()
+        while let byte = iterator.next() {
+            guard byte == UInt8(ascii: "%") else { continue }
+            guard let first = iterator.next(), Unicode.Scalar(first).properties.isASCIIHexDigit,
+                let second = iterator.next(), Unicode.Scalar(second).properties.isASCIIHexDigit
             else { return false }
         }
         return true
@@ -82,6 +82,8 @@ extension IETF.RFC.`3987`.Grammar {
     ) -> Bool {
         guard hasValidPercentEncoding(component) else { return false }
 
+        // swift-linter:disable:next string utf8 scanning
+        // REASON: RFC 3987 section 2.2 defines iunreserved, ucschar and iprivate as ranges of code points, so each code point is checked whole.
         var scalars = component.unicodeScalars.makeIterator()
         while let scalar = scalars.next() {
             if scalar == "%" {

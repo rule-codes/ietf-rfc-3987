@@ -33,7 +33,7 @@ extension IETF.RFC.`3987` {
         public init(from decoder: any Decoder) throws {
             let container = try decoder.singleValueContainer()
             let string = try container.decode(String.self)
-            do {
+            do throws(IETF.RFC.`3987`.IRI.Error) {
                 try self.init(string)
             } catch {
                 throw DecodingError.dataCorruptedError(
@@ -68,7 +68,7 @@ extension IETF.RFC.`3987`.IRI: Swift::RawRepresentable, ASCII.Serializable, Bina
         _ value: Self,
         into buffer: inout Buffer
     ) where Buffer.Element == ASCII.Code {
-        for byte in value.rawValue.utf8 {
+        for byte in value.value.utf8 {
             buffer.append(ASCII.Code(byte))
         }
     }
@@ -101,7 +101,15 @@ extension IETF.RFC.`3987`.IRI {
 extension IETF.RFC.`3987` {
 
     public static func removeDotSegments(from path: IETF.RFC.`3987`.IRI.Path) -> IETF.RFC.`3987`.IRI.Path {
-        var input = path.value
+        IETF.RFC.`3987`.IRI.Path(removingDotSegmentsFrom: path.value)
+    }
+}
+
+extension IETF.RFC.`3987`.IRI.Path {
+
+    @_spi(Internal)
+    public init(removingDotSegmentsFrom value: String) {
+        var input = value
         var output = ""
 
         while !input.isEmpty {
@@ -141,7 +149,7 @@ extension IETF.RFC.`3987` {
             }
         }
 
-        return IETF.RFC.`3987`.IRI.Path(__unchecked: (), value: output)
+        self.init(__unchecked: (), value: output)
     }
 }
 
