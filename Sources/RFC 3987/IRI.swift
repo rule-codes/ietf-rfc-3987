@@ -110,15 +110,11 @@ extension IETF.RFC.`3987` {
                 input.removeFirst(3)
             } else if input.hasPrefix("./") {
                 input.removeFirst(2)
-            }
-
-            else if input.hasPrefix("/./") {
+            } else if input.hasPrefix("/./") {
                 input = "/" + input.dropFirst(3)
             } else if input == "/." {
                 input = "/"
-            }
-
-            else if input.hasPrefix("/../") {
+            } else if input.hasPrefix("/../") {
                 input = "/" + input.dropFirst(4)
 
                 if let lastSlash = output.lastIndex(of: "/") {
@@ -129,13 +125,9 @@ extension IETF.RFC.`3987` {
                 if let lastSlash = output.lastIndex(of: "/") {
                     output = String(output[..<lastSlash])
                 }
-            }
-
-            else if input == "." || input == ".." {
+            } else if input == "." || input == ".." {
                 input = ""
-            }
-
-            else {
+            } else {
 
                 let startIndex = input.index(after: input.startIndex)
                 if let slashIndex = input[startIndex...].firstIndex(of: "/") {
