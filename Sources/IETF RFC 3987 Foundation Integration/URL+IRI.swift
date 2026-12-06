@@ -3,9 +3,6 @@ public import Foundation
 
 extension URL {
 
-    @available(*, deprecated, message: "rewrite: IETF.RFC.`3987`.IRI.Error")
-    public typealias IRIConversionError = IETF.RFC.`3987`.IRI.Error
-
     public init(iri: IETF.RFC.`3987`.IRI) throws(IETF.RFC.`3987`.IRI.Error) {
 
         if let url = URL(string: iri.value) {
