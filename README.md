@@ -1,6 +1,6 @@
 # ietf-rfc-3987
 
-Use this package when you need to accept, store or check internationalized resource identifiers, which may contain Unicode characters such as `https://example.com/寿司` without percent-encoding. Start from `IETF.RFC.`3987`.IRI` for an absolute IRI and `IETF.RFC.`3987`.IRI.Reference` for one that may be relative. For conversion to and from Foundation's `URL` and for normalization, add the `IETF RFC 3987 Foundation Integration` product. If your identifiers are ASCII-only URIs, use swift-rfc-3986.
+Use this package when you need to accept, store or check internationalized resource identifiers, which may contain Unicode characters such as `https://example.com/寿司` without percent-encoding. Start from `IETF.RFC.`3987`.IRI` for an absolute IRI and `IETF.RFC.`3987`.IRI.Reference` for one that may be relative. For conversion to and from Foundation's `URL` and for normalization, add the `IETF RFC 3987 Foundation Integration` product. If your identifiers are ASCII-only URIs, use ietf-rfc-3986.
 
 ## Laws
 
