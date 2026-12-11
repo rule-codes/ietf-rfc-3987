@@ -1,6 +1,5 @@
 extension IETF.RFC.`3987`.IRI {
 
-    /// An IRI's path, `ipath` in RFC 3987, which unlike `RFC_3986.URI.Path` may hold non-ASCII. It may be empty.
     public struct Path: Hashable, Sendable {
 
         public let value: String
