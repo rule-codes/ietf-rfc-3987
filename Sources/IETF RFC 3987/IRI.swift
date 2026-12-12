@@ -77,7 +77,9 @@ extension IETF.RFC.`3987`.IRI: Swift::RawRepresentable, ASCII.Serializable, Bina
         _ value: Self,
         into buffer: inout Buffer
     ) where Buffer.Element == Byte {
-        buffer.append(contentsOf: value.serialized)
+        for byte in value.value.utf8 {
+            buffer.append(Byte(byte))
+        }
     }
 }
 
