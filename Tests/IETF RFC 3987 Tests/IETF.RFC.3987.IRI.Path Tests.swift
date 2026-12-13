@@ -7,7 +7,7 @@ struct `IETF.RFC.3987.IRI.Path Tests` {
     @Test
     func `A path may hold non-ASCII and may be empty`() throws {
         #expect(try IETF.RFC.`3987`.IRI.Path("/a/寿司").value == "/a/寿司")
-        #expect(try IETF.RFC.`3987`.IRI.Path("").value == "")
+        #expect(try IETF.RFC.`3987`.IRI.Path("").value.isEmpty)
     }
 
     @Test(arguments: ["/a b", "/a%zz", "/a?b", "/a#b"])
