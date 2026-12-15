@@ -69,7 +69,17 @@ extension IETF.RFC.`3987`.IRI: Swift::RawRepresentable, ASCII.Serializable, Bina
         into buffer: inout Buffer
     ) where Buffer.Element == ASCII.Code {
         for byte in value.value.utf8 {
-            buffer.append(ASCII.Code(byte))
+            guard byte >= 0x80 else {
+                buffer.append(ASCII.Code(byte))
+                continue
+            }
+            buffer.append(.percentSign)
+            if let high = ASCII.Hexadecimal.code(byte >> 4),
+                let low = ASCII.Hexadecimal.code(byte & 0x0F)
+            {
+                buffer.append(high)
+                buffer.append(low)
+            }
         }
     }
 
