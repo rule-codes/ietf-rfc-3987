@@ -10,3 +10,10 @@ extension IETF.RFC.`3987`.IRI {
         }
     }
 }
+
+extension IETF.RFC.`3987`.IRI.Reference {
+
+    public init(iri: IETF.RFC.`3987`.IRI) {
+        self.value = iri.value
+    }
+}

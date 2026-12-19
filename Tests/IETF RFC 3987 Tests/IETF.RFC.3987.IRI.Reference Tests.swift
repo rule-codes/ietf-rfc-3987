@@ -35,6 +35,15 @@ extension `IETF.RFC.3987.IRI.Reference Tests`.Test.Unit {
     func `a relative reference is an IRI reference`(text: String) throws {
         #expect(try IETF.RFC.`3987`.IRI.Reference(text).value == text)
     }
+
+    @Test(arguments: [
+        "https://example.com/寿司?q=1#f",
+        "urn:oasis:names:tc:xliff:document:2.0",
+    ])
+    func `an IRI is the reference that spells it`(text: String) throws {
+        let iri = try IETF.RFC.`3987`.IRI(text)
+        #expect(IETF.RFC.`3987`.IRI.Reference(iri: iri) == (try IETF.RFC.`3987`.IRI.Reference(text)))
+    }
 }
 
 extension `IETF.RFC.3987.IRI.Reference Tests`.Test.`Edge Case` {
