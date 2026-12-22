@@ -3,7 +3,7 @@ public import Binary
 
 extension IETF.RFC.`3987` {
 
-    public struct IRI: Hashable, Sendable {
+    public struct IRI: Hashable {
 
         public let value: String
 

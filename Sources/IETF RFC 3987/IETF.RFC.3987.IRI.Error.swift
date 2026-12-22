@@ -1,6 +1,6 @@
 extension IETF.RFC.`3987`.IRI {
 
-    public enum Error: Swift::Error, Sendable, Equatable {
+    public enum Error: Swift::Error, Equatable {
 
         case empty
 
@@ -34,3 +34,5 @@ extension IETF.RFC.`3987`.IRI.Error: CustomStringConvertible {
         }
     }
 }
+
+extension IETF.RFC.`3987`.IRI.Error: Swift.Hashable {}
