@@ -34,6 +34,7 @@ extension `IETF.RFC.3987.IRI.Reference Tests`.Test.Unit {
     ])
     func `a relative reference is an IRI reference`(text: String) throws {
         #expect(try IETF.RFC.`3987`.IRI.Reference(text).value == text)
+        #expect(try IETF.RFC.`3987`.IRI.Reference(text).description == text)
     }
 
     @Test(arguments: [

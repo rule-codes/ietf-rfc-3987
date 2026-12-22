@@ -20,6 +20,16 @@ extension `IETF.RFC.3987.IRI Tests`.`Strict Validation`.Unit {
         )
     }
 
+    @Test(arguments: ["https://example.com", "https://example.com/p?next=/a/b?c", "svn+ssh://example.com/p", "z39.50r://example.com"])
+    func `an authority alone, a query with a slash and a scheme with digits and signs pass strict mode`(_ text: String) {
+        #expect(IETF.RFC.`3987`.isValidIRI(text, mode: .strict))
+    }
+
+    @Test(arguments: ["my_app://example.com", "寿://example.com", "1a://example.com"])
+    func `a scheme with other characters is rejected by strict mode`(_ text: String) {
+        #expect(!IETF.RFC.`3987`.isValidIRI(text, mode: .strict))
+    }
+
     @Test
     func `IPv6 literal authority passes strict mode`() {
         #expect(IETF.RFC.`3987`.isValidIRI("https://[::1]:8080/path", mode: .strict))

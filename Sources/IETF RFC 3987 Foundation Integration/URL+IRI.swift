@@ -15,12 +15,10 @@ extension URL {
         allowedCharacters.formUnion(.urlPathAllowed)
         allowedCharacters.formUnion(.urlQueryAllowed)
 
-        let encoded =
-            iri.value.addingPercentEncoding(
-                withAllowedCharacters: allowedCharacters
-            ) ?? iri.value
-
-        guard let url = URL(string: encoded) else {
+        guard
+            let encoded = iri.value.addingPercentEncoding(withAllowedCharacters: allowedCharacters),
+            let url = URL(string: encoded)
+        else {
             throw .invalidIRI(iri.value)
         }
 

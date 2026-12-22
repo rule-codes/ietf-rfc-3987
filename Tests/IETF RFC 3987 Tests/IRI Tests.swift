@@ -62,6 +62,14 @@ extension `IRI Tests` {
         func `Create IRI from string literal`() {
             let iri: IETF.RFC.`3987`.IRI = "https://example.com"
             #expect(iri.value == "https://example.com")
+            #expect(iri.description == "https://example.com")
+            #expect(iri.debugDescription == "IRI(\"https://example.com\")")
+        }
+
+        @Test
+        func `Create IRI from a raw value`() {
+            #expect(IETF.RFC.`3987`.IRI(rawValue: "https://example.com")?.rawValue == "https://example.com")
+            #expect(IETF.RFC.`3987`.IRI(rawValue: "example.com") == nil)
         }
     }
 }
@@ -169,6 +177,17 @@ extension `IRI Tests` {
             let iri: IETF.RFC.`3987`.IRI = "https://example.com/hello%20world"
             let uri = iri.uriString
             #expect(uri.contains("%20"))
+        }
+
+        @Test
+        func `A URL takes an IRI as it is, or percent-encoded where Foundation refuses it`() throws {
+            #expect(try URL(iri: "https://example.com/a?q=1").absoluteString == "https://example.com/a?q=1")
+            #expect(try URL(iri: "http://a|b/").absoluteString == "http://a%7Cb/")
+        }
+
+        @Test
+        func `An IRI that no URL can hold is refused`() {
+            #expect(throws: IETF.RFC.`3987`.IRI.Error.invalidIRI("http://[bad")) { try URL(iri: "http://[bad") }
         }
     }
 }
