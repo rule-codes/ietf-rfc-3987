@@ -4,21 +4,15 @@ extension IETF.RFC.`3987`.Grammar {
         // swift-linter:disable:next string utf8 scanning
         // REASON: RFC 3987 section 2.2 leaves the C0 and C1 controls (U+0000-U+001F, U+007F-U+009F) out of every production; C1 controls are code points, not single bytes.
         for scalar in text.unicodeScalars {
-            if (scalar.value >= 0x00 && scalar.value <= 0x1F)
-                || (scalar.value >= 0x7F && scalar.value <= 0x9F)
-            {
+            if scalar.value <= 0x20 || (scalar.value >= 0x7F && scalar.value <= 0x9F) {
                 return false
             }
-        }
-
-        if text.contains(" ") {
-            return false
         }
 
         var rest = Substring(text)
 
         var authority: Substring?
-        if rest.hasPrefix("//") {
+        if rest.utf8.first == UInt8(ascii: "/"), rest.hasPrefix("//") {
             let afterSlashes = rest.dropFirst(2)
             let authorityEnd =
                 afterSlashes.firstIndex(where: { $0 == "/" || $0 == "?" || $0 == "#" })
@@ -27,7 +21,8 @@ extension IETF.RFC.`3987`.Grammar {
             rest = afterSlashes[authorityEnd...]
         }
 
-        let pathEnd = rest.firstIndex(where: { $0 == "?" || $0 == "#" }) ?? rest.endIndex
+        let isDelimited = rest.utf8.contains { $0 == UInt8(ascii: "?") || $0 == UInt8(ascii: "#") }
+        let pathEnd = isDelimited ? rest.firstIndex(where: { $0 == "?" || $0 == "#" }) ?? rest.endIndex : rest.endIndex
         let path = rest[rest.startIndex..<pathEnd]
         var afterPath = rest[pathEnd...]
 
