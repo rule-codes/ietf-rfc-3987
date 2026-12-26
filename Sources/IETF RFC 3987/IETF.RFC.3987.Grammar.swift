@@ -1,12 +1,12 @@
 import ASCII
 
 extension IETF.RFC.`3987` {
-    enum Grammar {
+    public enum Grammar {
     }
 }
 
 extension IETF.RFC.`3987`.Grammar {
-    static func isUCSChar(_ scalar: Unicode.Scalar) -> Bool {
+    public static func isUCSChar(_ scalar: Unicode.Scalar) -> Bool {
         switch scalar.value {
         case 0xA0...0xD7FF,
             0xF900...0xFDCF,
@@ -32,7 +32,7 @@ extension IETF.RFC.`3987`.Grammar {
         }
     }
 
-    static func isIPrivate(_ scalar: Unicode.Scalar) -> Bool {
+    public static func isIPrivate(_ scalar: Unicode.Scalar) -> Bool {
         switch scalar.value {
         case 0xE000...0xF8FF, 0xF_0000...0xF_FFFD, 0x10_0000...0x10_FFFD:
             return true
