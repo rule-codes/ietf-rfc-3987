@@ -36,15 +36,7 @@ extension IETF.RFC.`3987`.Grammar {
 
         let fragment: Substring? = afterPath.first == "#" ? afterPath.dropFirst() : nil
 
-        if let authority,
-            !Self.validate(
-                authority,
-                allowing: {
-                    Self.isIUnreserved($0) || Self.isSubDelim($0)
-                        || $0 == ":" || $0 == "@" || $0 == "[" || $0 == "]"
-                }
-            )
-        {
+        if let authority, !Self.isValidAuthority(authority) {
             return false
         }
 

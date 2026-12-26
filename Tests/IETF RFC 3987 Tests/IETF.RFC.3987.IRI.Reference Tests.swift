@@ -77,3 +77,34 @@ extension `IETF.RFC.3987.IRI.Reference Tests`.Test.`Edge Case` {
         #expect(!IETF.RFC.`3987`.isValidIRIReference("/\u{E000}"))
     }
 }
+
+extension `IETF.RFC.3987.IRI.Reference Tests`.Test.`Edge Case` {
+
+    @Test(arguments: [
+        "http://example.com:/p",
+        "http://example.com:99999",
+        "http://user:pass@example.com:80",
+        "http://[2001:db8::7]:80/c",
+        "http://[::ffff:192.0.2.1]",
+        "http://[v7.a:b]/",
+        "//寿司.example/p",
+        "file:///etc/hosts",
+    ])
+    func `an authority of RFC 3987 section 2.2 is read`(text: String) {
+        #expect(IETF.RFC.`3987`.isValidIRIReference(text))
+    }
+
+    @Test(arguments: [
+        "http://examp:le.co/n",
+        "http://a@b@c/",
+        "http://[bad",
+        "http://[2001:db8::7]x/",
+        "http://[example.com]/",
+        "http://a]b/",
+        "//host:8x",
+    ])
+    func `an authority that RFC 3987 section 2.2 does not derive is refused`(text: String) {
+        #expect(!IETF.RFC.`3987`.isValidIRIReference(text))
+        #expect(!IETF.RFC.`3987`.isValidIRI(text, mode: .strict))
+    }
+}
