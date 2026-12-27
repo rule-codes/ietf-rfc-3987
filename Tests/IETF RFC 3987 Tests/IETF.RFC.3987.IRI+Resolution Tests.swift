@@ -33,4 +33,10 @@ import Testing
         let base = IETF.RFC.`3987`.IRI(stringLiteral: "https://例え.jp")
         #expect(base.resolve(try IETF.RFC.`3987`.IRI.Reference("寿司?q=é")).value == "https://例え.jp/寿司?q=é")
     }
+
+    @Test
+    func `a base whose path has no slash gives its whole path to the reference`() throws {
+        let base: IETF.RFC.`3987`.IRI = "urn:isbn"
+        #expect(base.resolve(try IETF.RFC.`3987`.IRI.Reference("issn")).value == "urn:issn")
+    }
 }

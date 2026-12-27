@@ -13,7 +13,7 @@ extension IETF.RFC.`3987`.IRI {
                     target.query = target.query ?? base.query
                     return Self(__unchecked: (), value: target.text)
                 }
-                if !path.hasPrefix("/") { path = base.merged(with: path) }
+                if path.utf8.first != UInt8(ascii: "/") { path = base.merged(with: path) }
             }
         }
         target.segments = Path(removingDotSegmentsFrom: path).value

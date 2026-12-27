@@ -12,29 +12,22 @@ extension IETF.RFC.`3987`.Grammar {
         var rest = Substring(text)
 
         var authority: Substring?
-        if rest.utf8.first == UInt8(ascii: "/"), rest.hasPrefix("//") {
-            let afterSlashes = rest.dropFirst(2)
-            let authorityEnd =
-                afterSlashes.firstIndex(where: { $0 == "/" || $0 == "?" || $0 == "#" })
-                ?? afterSlashes.endIndex
-            authority = afterSlashes[afterSlashes.startIndex..<authorityEnd]
-            rest = afterSlashes[authorityEnd...]
+        if rest.utf8.starts(with: "//".utf8) {
+            rest = Substring(rest.utf8.dropFirst(2))
+            authority = cut(&rest) {
+                $0 == UInt8(ascii: "/") || $0 == UInt8(ascii: "?") || $0 == UInt8(ascii: "#")
+            }
         }
 
-        let isDelimited = rest.utf8.contains { $0 == UInt8(ascii: "?") || $0 == UInt8(ascii: "#") }
-        let pathEnd = isDelimited ? rest.firstIndex(where: { $0 == "?" || $0 == "#" }) ?? rest.endIndex : rest.endIndex
-        let path = rest[rest.startIndex..<pathEnd]
-        var afterPath = rest[pathEnd...]
+        let path = cut(&rest) { $0 == UInt8(ascii: "?") || $0 == UInt8(ascii: "#") }
 
         var query: Substring?
-        if afterPath.first == "?" {
-            afterPath = afterPath.dropFirst()
-            let queryEnd = afterPath.firstIndex(of: "#") ?? afterPath.endIndex
-            query = afterPath[afterPath.startIndex..<queryEnd]
-            afterPath = afterPath[queryEnd...]
+        if rest.utf8.first == UInt8(ascii: "?") {
+            rest = Substring(rest.utf8.dropFirst())
+            query = cut(&rest) { $0 == UInt8(ascii: "#") }
         }
 
-        let fragment: Substring? = afterPath.first == "#" ? afterPath.dropFirst() : nil
+        let fragment = rest.utf8.first == UInt8(ascii: "#") ? Substring(rest.utf8.dropFirst()) : nil
 
         if let authority, !Self.isValidAuthority(authority) {
             return false

@@ -158,6 +158,17 @@ extension `IRI Tests` {
             let iri: IETF.RFC.`3987`.IRI = "URN:isbn:0451450523"
             #expect(iri.normalized().value == "urn:isbn:0451450523")
         }
+
+        @Test(arguments: [
+            ("no scheme", "no scheme"), ("FTP://Host:21/a", "ftp://host/a"), ("ftp://h", "ftp://h"),
+            ("https://h:80", "https://h:80/"), ("http://h:443", "http://h:443/"), ("x://h:80/", "x://h:80/"),
+            ("http://h:/a", "http://h/a"), ("http://U:P@H:80/", "http://U:P@h/"), ("http://[::A]:80", "http://[::a]/"),
+            ("http://[::A]", "http://[::a]/"), ("http://[::A", "http://[::a/"), ("http://h?\u{301}/../x", "http://h/?\u{301}/../x"),
+            ("http://h#A:80@b", "http://h/#A:80@b"), ("file:/a/../B", "file:/B"),
+        ])
+        func `Normalization writes this exact text`(iri: String, result: String) {
+            #expect(IETF.RFC.`3987`.IRI(stringLiteral: iri).normalized().value == result)
+        }
     }
 }
 
@@ -183,6 +194,17 @@ extension `IRI Tests` {
         func `A URL takes an IRI as it is, or percent-encoded where Foundation refuses it`() throws {
             #expect(try URL(iri: "https://example.com/a?q=1").absoluteString == "https://example.com/a?q=1")
             #expect(try URL(iri: "http://a|b/").absoluteString == "http://a%7Cb/")
+        }
+
+        @Test
+        func `Percent-encoding a refused IRI keeps its escapes, its query and its fragment`() throws {
+            #expect(try URL(iri: "http://a|b/%20?q#f").absoluteString == "http://a%7Cb/%20?q#f")
+        }
+
+        @Test
+        func `An IRI that no URL can hold is its own URI text`() {
+            #expect(IETF.RFC.`3987`.IRI("http://[bad").uriString == "http://[bad")
+            #expect(!IETF.RFC.`3987`.isValidHTTP(IETF.RFC.`3987`.IRI("http://[bad")))
         }
 
         @Test

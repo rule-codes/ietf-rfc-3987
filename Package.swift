@@ -45,7 +45,10 @@ let package = Package(
         ),
         .target(
             name: "IETF RFC 3987 Foundation Integration",
-            dependencies: [.target(name: "IETF RFC 3987")]
+            dependencies: [
+                .target(name: "IETF RFC 3987"),
+                .product(name: "IETF RFC 3986", package: "ietf-rfc-3986"),
+            ]
 
         ),
         .testTarget(

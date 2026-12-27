@@ -43,7 +43,7 @@ extension IETF.RFC.`3987`.Grammar {
     }
 
     static func isIUnreserved(_ scalar: Unicode.Scalar) -> Bool {
-        if scalar.isASCII {
+        if scalar.value < 0x80 {
             let byte = UInt8(scalar.value)
             return ASCII.Classification.isLetter(byte) || ASCII.Classification.isDigit(byte)
                 || scalar == "-" || scalar == "." || scalar == "_" || scalar == "~"

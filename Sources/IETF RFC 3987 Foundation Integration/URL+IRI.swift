@@ -1,24 +1,19 @@
 public import Foundation
+import IETF_RFC_3986
 @_spi(Internal) public import IETF_RFC_3987
 
 extension URL {
 
     public init(iri: IETF.RFC.`3987`.IRI) throws(IETF.RFC.`3987`.IRI.Error) {
 
-        if let url = URL(string: iri.value) {
+        if let url = IETF.RFC.`3987`.IRI.url(iri.value) {
             self = url
             return
         }
 
-        var allowedCharacters = CharacterSet.urlFragmentAllowed
-        allowedCharacters.formUnion(.urlHostAllowed)
-        allowedCharacters.formUnion(.urlPathAllowed)
-        allowedCharacters.formUnion(.urlQueryAllowed)
-
-        guard
-            let encoded = iri.value.addingPercentEncoding(withAllowedCharacters: allowedCharacters),
-            let url = URL(string: encoded)
-        else {
+        let allowed = IETF.RFC.`3986`.ByteSet.unreserved.union(.reserved).union(IETF.RFC.`3986`.ByteSet(ascii: "%"))
+        let encoded = IETF.RFC.`3986`.percentEncode(iri.value.utf8, allowing: allowed)
+        guard let url = IETF.RFC.`3987`.IRI.url(String(decoding: encoded, as: UTF8.self)) else {
             throw .invalidIRI(iri.value)
         }
 
@@ -30,11 +25,15 @@ extension IETF.RFC.`3987`.IRI {
 
     public var uriString: String {
 
-        guard let url = URL(string: value) else {
+        guard let url = Self.url(value) else {
             return value
         }
 
         return url.absoluteString
+    }
+
+    fileprivate static func url(_ text: String) -> URL? {
+        URL(string: text)
     }
 
     public init(url: URL) {
@@ -45,29 +44,24 @@ extension IETF.RFC.`3987`.IRI {
     }
 
     public func normalized() -> IETF.RFC.`3987`.IRI {
-        guard let colon = value.firstIndex(of: ":") else {
+        guard let colon = value.utf8.firstIndex(of: UInt8(ascii: ":")) else {
             return self
         }
         let scheme = value[..<colon].lowercased()
-        var rest = Substring(value[value.index(after: colon)...])
+        var suffix = Substring(value[colon...].utf8.dropFirst())
         var result = scheme + ":"
 
-        let suffixStart = rest.firstIndex { $0 == "?" || $0 == "#" } ?? rest.endIndex
-        let suffix = rest[suffixStart...]
-        rest = rest[..<suffixStart]
-
-        var path = rest
-        if rest.hasPrefix("//") {
-            let afterSlashes = rest.index(rest.startIndex, offsetBy: 2)
-            let authorityEnd = rest[afterSlashes...].firstIndex(of: "/") ?? rest.endIndex
-            result += "//" + Self.normalizedAuthority(rest[afterSlashes..<authorityEnd], scheme: scheme)
-            path = rest[authorityEnd...]
+        var path = IETF.RFC.`3987`.Grammar.cut(&suffix) { $0 == UInt8(ascii: "?") || $0 == UInt8(ascii: "#") }
+        if path.utf8.starts(with: "//".utf8) {
+            path = Substring(path.utf8.dropFirst(2))
+            let authority = IETF.RFC.`3987`.Grammar.cut(&path) { $0 == UInt8(ascii: "/") }
+            result += "//" + Self.normalizedAuthority(authority, scheme: scheme)
             if path.isEmpty, scheme == "http" || scheme == "https" {
                 path = "/"
             }
         }
 
-        if path.hasPrefix("/") {
+        if path.utf8.first == UInt8(ascii: "/") {
             result += IETF.RFC.`3987`.IRI.Path(removingDotSegmentsFrom: String(path)).value
         } else {
             result += path
@@ -78,20 +72,22 @@ extension IETF.RFC.`3987`.IRI {
     }
 
     private static func normalizedAuthority(_ authority: Substring, scheme: String) -> String {
-        var userinfo = ""
-        var hostPort = authority
-        if let at = authority.lastIndex(of: "@") {
-            userinfo = String(authority[...at])
-            hostPort = authority[authority.index(after: at)...]
+        var host = authority
+        var result = ""
+        if let at = authority.utf8.lastIndex(of: UInt8(ascii: "@")) {
+            result += authority[...at]
+            host = Substring(authority[at...].utf8.dropFirst())
+        }
+        if host.utf8.first == UInt8(ascii: "[") {
+            result += IETF.RFC.`3987`.Grammar.cut(&host) { $0 == UInt8(ascii: "]") }.lowercased()
         }
 
-        var host = hostPort
         var port: Substring = ""
-        let hostEnd = hostPort.hasPrefix("[") ? hostPort.firstIndex(of: "]") : hostPort.startIndex
-        if let hostEnd, let portColon = hostPort[hostEnd...].lastIndex(of: ":") {
-            host = hostPort[..<portColon]
-            port = hostPort[hostPort.index(after: portColon)...]
+        if let colon = host.utf8.lastIndex(of: UInt8(ascii: ":")) {
+            port = Substring(host[colon...].utf8.dropFirst())
+            host = host[..<colon]
         }
+        result += host.lowercased()
 
         let defaultPort: Substring? =
             switch scheme {
@@ -101,7 +97,6 @@ extension IETF.RFC.`3987`.IRI {
             default: nil
             }
 
-        var result = userinfo + host.lowercased()
         if !port.isEmpty, port != defaultPort {
             result += ":" + port
         }
@@ -119,7 +114,7 @@ extension URL: IETF.RFC.`3987`.IRI.Representable {
 extension IETF.RFC.`3987` {
 
     public static func isValidHTTP(_ iri: some IRI.Representable) -> Bool {
-        guard let url = URL(string: iri.iriString) else { return false }
+        guard let url = IRI.url(iri.iriString) else { return false }
         let scheme = url.scheme?.lowercased()
         return scheme == "http" || scheme == "https"
     }

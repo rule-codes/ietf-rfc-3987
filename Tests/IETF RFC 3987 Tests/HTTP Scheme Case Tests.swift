@@ -13,7 +13,7 @@ extension `HTTP Scheme Case Tests` {
             #expect(IETF.RFC.`3987`.isValidHTTP(text))
         }
 
-        @Test(arguments: ["httpx://example.com", "ftp://example.com", "http-s://example.com"])
+        @Test(arguments: ["httpx://example.com", "ftp://example.com", "http-s://example.com", "http", "://http"])
         func `other schemes are not HTTP`(_ text: String) {
             #expect(!IETF.RFC.`3987`.isValidHTTP(text))
         }

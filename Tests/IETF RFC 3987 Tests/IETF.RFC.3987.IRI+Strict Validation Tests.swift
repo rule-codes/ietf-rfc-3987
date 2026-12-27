@@ -60,6 +60,21 @@ extension `IETF.RFC.3987.IRI Tests`.`Strict Validation`.Unit {
 }
 
 extension `IETF.RFC.3987.IRI Tests`.`Strict Validation`.`Edge Case` {
+    @Test(arguments: [
+        "http://us|er@h/", "http://h/?a|b", "http://h/?\u{FFFE}", "http://h/#\u{E000}", "http://h/#a|b", "http://h/\u{80}",
+    ])
+    func `a character outside the component it stands in is rejected by strict mode`(_ text: String) {
+        #expect(!IETF.RFC.`3987`.isValidIRI(text, mode: .strict))
+    }
+
+    @Test
+    func `a private-use character is told from its neighbours`() {
+        #expect(IETF.RFC.`3987`.Grammar.isIPrivate("\u{E000}"))
+        #expect(IETF.RFC.`3987`.Grammar.isIPrivate("\u{10FFFD}"))
+        #expect(!IETF.RFC.`3987`.Grammar.isIPrivate("\u{F900}"))
+        #expect(!IETF.RFC.`3987`.Grammar.isIPrivate("\u{10FFFE}"))
+    }
+
     @Test
     func `unescaped backslash is rejected by strict mode`() {
         #expect(!IETF.RFC.`3987`.isValidIRI("https://example.com/path\\backslash", mode: .strict))

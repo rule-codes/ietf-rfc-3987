@@ -9,23 +9,23 @@ extension IETF.RFC.`3987`.IRI {
 
         init(_ text: String) {
             var rest = Substring(text)
-            if let mark = rest.firstIndex(of: "#") {
-                fragment = rest[mark...].dropFirst()
+            if let mark = rest.utf8.firstIndex(of: UInt8(ascii: "#")) {
+                fragment = Substring(rest[mark...].utf8.dropFirst())
                 rest = rest[..<mark]
             }
-            if let mark = rest.firstIndex(of: "?") {
-                query = rest[mark...].dropFirst()
+            if let mark = rest.utf8.firstIndex(of: UInt8(ascii: "?")) {
+                query = Substring(rest[mark...].utf8.dropFirst())
                 rest = rest[..<mark]
             }
-            if let colon = rest.firstIndex(of: ":"), !rest[..<colon].contains("/") {
+            if let colon = rest.utf8.firstIndex(of: UInt8(ascii: ":")),
+                !rest[..<colon].utf8.contains(UInt8(ascii: "/"))
+            {
                 scheme = rest[..<colon]
-                rest = rest[colon...].dropFirst()
+                rest = Substring(rest[colon...].utf8.dropFirst())
             }
-            if rest.hasPrefix("//") {
-                rest = rest.dropFirst(2)
-                let end = rest.firstIndex(of: "/") ?? rest.endIndex
-                authority = rest[..<end]
-                rest = rest[end...]
+            if rest.utf8.starts(with: "//".utf8) {
+                rest = Substring(rest.utf8.dropFirst(2))
+                authority = IETF.RFC.`3987`.Grammar.cut(&rest) { $0 == UInt8(ascii: "/") }
             }
             segments = String(rest)
         }
@@ -46,7 +46,7 @@ extension IETF.RFC.`3987`.IRI.Components {
 
     func merged(with reference: String) -> String {
         guard authority == nil || !segments.isEmpty else { return "/\(reference)" }
-        guard let slash = segments.lastIndex(of: "/") else { return reference }
+        guard let slash = segments.utf8.lastIndex(of: UInt8(ascii: "/")) else { return reference }
         return segments[...slash] + reference
     }
 }

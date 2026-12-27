@@ -22,4 +22,14 @@ struct `IETF.RFC.3987.IRI.Path Tests` {
     func `Dot segments are removed around non-ASCII`() throws {
         #expect(IETF.RFC.`3987`.removeDotSegments(from: try IETF.RFC.`3987`.IRI.Path("/a/寿司/../b")).value == "/a/b")
     }
+
+    @Test(arguments: [
+        ("", ""), ("a", "a"), ("/", "/"), (".", ""), ("..", ""), ("/.", "/"), ("/..", "/"), ("./a", "a"), ("../a", "a"),
+        ("/./a", "/a"), ("/a/.", "/a/"), ("/a/..", "/"), ("/a/b/..", "/a/"), ("/a/../b", "/b"), ("a/../b", "/b"),
+        ("a/..", "/"), ("/../../a", "/a"), ("/a//../b", "/a/b"), ("mid/content=5/../6", "mid/6"),
+        ("/a/b/c/./../../g", "/a/g"), ("/a/\u{301}b/..", "/a/"), ("/.a/..b/...", "/.a/..b/..."),
+    ])
+    func `Dot segments go as RFC 3986 section 5.2.4 states`(path: String, result: String) throws {
+        #expect(IETF.RFC.`3987`.removeDotSegments(from: try IETF.RFC.`3987`.IRI.Path(path)).value == result)
+    }
 }

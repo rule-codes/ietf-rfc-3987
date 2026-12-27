@@ -108,9 +108,6 @@ extension IETF.RFC.`3987`.IRI: ASCII.Parseable {
     }
 }
 
-extension IETF.RFC.`3987`.IRI {
-}
-
 extension IETF.RFC.`3987` {
 
     public static func removeDotSegments(from path: IETF.RFC.`3987`.IRI.Path) -> IETF.RFC.`3987`.IRI.Path {
@@ -122,47 +119,44 @@ extension IETF.RFC.`3987`.IRI.Path {
 
     @_spi(Internal)
     public init(removingDotSegmentsFrom value: String) {
-        var input = value
+        var input = Substring(value)
         var output = ""
+        output.reserveCapacity(value.utf8.count)
 
         while !input.isEmpty {
-
-            if input.hasPrefix("../") {
-                input.removeFirst(3)
-            } else if input.hasPrefix("./") {
-                input.removeFirst(2)
-            } else if input.hasPrefix("/./") {
-                input = "/" + input.dropFirst(3)
+            let bytes = input.utf8
+            if bytes.starts(with: "../".utf8) {
+                input = Substring(bytes.dropFirst(3))
+            } else if bytes.starts(with: "./".utf8) || bytes.starts(with: "/./".utf8) {
+                input = Substring(bytes.dropFirst(2))
             } else if input == "/." {
                 input = "/"
-            } else if input.hasPrefix("/../") {
-                input = "/" + input.dropFirst(4)
-
-                if let lastSlash = output.lastIndex(of: "/") {
-                    output = String(output[..<lastSlash])
-                }
+            } else if bytes.starts(with: "/../".utf8) {
+                input = Substring(bytes.dropFirst(3))
+                Self.removeLastSegment(of: &output)
             } else if input == "/.." {
                 input = "/"
-                if let lastSlash = output.lastIndex(of: "/") {
-                    output = String(output[..<lastSlash])
-                }
+                Self.removeLastSegment(of: &output)
             } else if input == "." || input == ".." {
                 input = ""
             } else {
-
-                let startIndex = input.index(after: input.startIndex)
-                if let slashIndex = input[startIndex...].firstIndex(of: "/") {
-                    let segment = String(input[..<slashIndex])
-                    output += segment
-                    input = String(input[slashIndex...])
-                } else {
-                    output += input
-                    input = ""
+                if bytes.first == UInt8(ascii: "/") {
+                    output += "/"
+                    input = Substring(bytes.dropFirst())
                 }
+                output += IETF.RFC.`3987`.Grammar.cut(&input) { $0 == UInt8(ascii: "/") }
             }
         }
 
         self.init(__unchecked: (), value: output)
+    }
+
+    private static func removeLastSegment(of output: inout String) {
+        guard let slash = output.utf8.lastIndex(of: UInt8(ascii: "/")) else {
+            output = ""
+            return
+        }
+        output.removeSubrange(slash...)
     }
 }
 

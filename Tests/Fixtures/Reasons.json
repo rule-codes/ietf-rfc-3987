@@ -1,0 +1,16 @@
+[
+  {
+    "place": "Sources/IETF RFC 3987 Foundation Integration/URL+IRI.swift url unseen",
+    "digest": "59251379b76272c5-4364d2511ddfd3a3",
+    "claim": "safe",
+    "reason": "The call hands over a String, any value of it. URL(string:) is a failable initializer that Foundation documents to return nil for text that is no URL; url(_:) returns that nil to its caller and does nothing else.",
+    "writer": 10115
+  },
+  {
+    "place": "Sources/IETF RFC 3987/IRI.swift removeLastSegment unseen",
+    "digest": "050d9ca478cd5c01-379892409240440d",
+    "claim": "safe",
+    "reason": "The range starts at slash, which the guard above it in removeLastSegment takes from output.utf8.lastIndex(of:) on the same string with no write between, so it is the index of an ASCII character inside output, and the range ends at the end of output.",
+    "writer": 10115
+  }
+]

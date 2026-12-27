@@ -18,9 +18,8 @@ extension IETF.RFC.`3987`.Grammar {
             guard isIPLiteral(rest[...closing]) else { return false }
             rest = rest[rest.utf8.index(after: closing)...]
         } else {
-            let end = rest.utf8.firstIndex(of: UInt8(ascii: ":")) ?? rest.endIndex
-            guard validate(rest[..<end], allowing: { isIUnreserved($0) || isSubDelim($0) }) else { return false }
-            rest = rest[end...]
+            let name = cut(&rest) { $0 == UInt8(ascii: ":") }
+            guard validate(name, allowing: { isIUnreserved($0) || isSubDelim($0) }) else { return false }
         }
 
         guard let colon = rest.utf8.first else { return true }
