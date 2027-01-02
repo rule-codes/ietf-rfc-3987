@@ -20,6 +20,7 @@ let package = Package(
             name: "IETF RFC 3987 Foundation Integration",
             targets: ["IETF RFC 3987 Foundation Integration"]
         ),
+        .library(name: "IETF RFC 3987 Test Support", targets: ["IETF RFC 3987 Test Support"]),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/ietf-rfc", branch: "main"),
@@ -51,9 +52,15 @@ let package = Package(
             ]
 
         ),
+        .target(
+            name: "IETF RFC 3987 Test Support",
+            dependencies: [.target(name: "IETF RFC 3987")],
+            path: "Tests/Support"
+        ),
         .testTarget(
             name: "IETF RFC 3987 Tests",
             dependencies: [
+                .target(name: "IETF RFC 3987 Test Support"),
                 .target(name: "IETF RFC 3987"),
                 .target(name: "IETF RFC 3987 Foundation Integration"),
             ]
